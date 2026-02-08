@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>NexoriaMC - Official Server</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: #f5f5f5;
+      background: radial-gradient(circle at top, #3b82f6 0, #020617 45%, #000 100%);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .noise {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      opacity: 0.08;
+      background-image: url("https://grainy-gradients.vercel.app/noise.svg");
+      mix-blend-mode: soft-light;
+      z-index: 1;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(18px);
+      background: linear-gradient(to right, rgba(15,23,42,0.9), rgba(15,23,42,0.4));
+      border-bottom: 1px solid rgba(148,163,184,0.3);
+    }
+
+    .nav {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .logo-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: conic-gradient(from 160deg, #22d3ee, #3b82f6, #a855f7, #22d3ee);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 25px rgba(59,130,246,0.7);
+    }
+
+    .logo-icon span {
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .logo-text-main {
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+    }
+
+    .logo-text-sub {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: #9ca3af;
+      letter-spacing: 0.18em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .nav-links a {
+      color: #e5e7eb;
+      text-decoration: none;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      border-color: rgba(148,163,184,0.6);
+      background: rgba(15,23,42,0.9);
+    }
+
+    main {
+      flex: 1;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 3.5rem 1.5rem 2.5rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding-top: 2.5rem;
+      }
+    }
+
+    .hero-kicker {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.25em;
+      color: #9ca3af;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero-title {
+      font-size: clamp(2.4rem, 4vw, 3.2rem);
+      line-height: 1.05;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .hero-title span {
+      display: inline-block;
+      background: linear-gradient(to right, #22d3ee, #3b82f6, #a855f7);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      margin-top: 1rem;
+      max-width: 32rem;
+      font-size: 0.95rem;
+      color: #d1d5db;
+    }
+
+    .hero-subtitle strong {
+      color: #e5e7eb;
+    }
+
+    .hero-cta {
+      margin-top: 1.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      align-items: center;
+    }
+
+    .btn-primary {
+      padding: 0.7rem 1.4rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      font-weight: 600;
+      color: #020617;
+      background: linear-gradient(135deg, #22d3ee, #3b82f6, #a855f7);
+      box-shadow: 0 0 25px rgba(59,130,246,0.7);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 35px rgba(59,130,246,0.9);
+    }
+
+    .btn-ghost {
+      padding: 0.7rem 1.2rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.7);
+      background: rgba(15,23,42,0.7);
+      color: #e5e7eb;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-ghost span {
+      font-size: 1rem;
+    }
+
+    .hero-meta {
+      margin-top: 1.4rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.4rem;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: #9ca3af;
+    }
+
+    .hero-meta strong {
+      color: #e5e7eb;
+      font-weight: 600;
+    }
+
+    .hero-card {
+      position: relative;
+      border-radius: 24px;
+      padding: 1.4rem;
+      background: radial-gradient(circle at top left, rgba(56,189,248,0.25), transparent 55%),
+                  radial-gradient(circle at bottom right, rgba(129,140,248,0.25), transparent 55%),
+                  rgba(15,23,42,0.95);
+      border: 1px solid rgba(148,163,184,0.4);
+      box-shadow: 0 25px 60px rgba(15,23,42,0.9);
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 10% 0, rgba(56,189,248,0.18), transparent 55%),
+        radial-gradient(circle at 90% 100%, rgba(129,140,248,0.18), transparent 55%);
+      opacity: 0.7;
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .hero-card-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.6);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: #9ca3af;
+      margin-bottom: 1rem;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 12px rgba(34,197,94,0.9);
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: #9ca3af;
+      margin-bottom: 0.4rem;
+    }
+
+    .card-main {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.8rem;
+    }
+
+    .card-main span {
+      color: #22d3ee;
+    }
+
+    .card-sub {
+      font-size: 0.8rem;
+      color: #d1d5db;
+      margin-bottom: 1.2rem;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.8rem;
+      margin-bottom: 1.2rem;
+      font-size: 0.75rem;
+    }
+
+    .card-item {
+      padding: 0.7rem 0.8rem;
+      border-radius: 14px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(51,65,85,0.9);
+    }
+
+    .card-item-label {
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: #9ca3af;
+      font-size: 0.7rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .card-item-value {
+      font-size: 0.8rem;
+      color: #e5e7eb;
+    }
+
+    .pill-soon {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      border: 1px dashed rgba(148,163,184,0.7);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: #9ca3af;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.7rem;
+      color: #9ca3af;
+    }
+
+    .card-footer span strong {
+      color: #e5e7eb;
+    }
+
+    .sections {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 1.5rem 3rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .sections {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-card {
+      position: relative;
+      border-radius: 20px;
+      padding: 1.3rem 1.2rem 1.4rem;
+      background: rgba(15,23,42,0.96);
+      border: 1px solid rgba(51,65,85,0.9);
+      box-shadow: 0 18px 40px rgba(15,23,42,0.9);
+      overflow: hidden;
+    }
+
+    .section-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(59,130,246,0.18), transparent 60%);
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .section-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: #9ca3af;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .section-title span {
+      color: #3b82f6;
+    }
+
+    .section-body {
+      font-size: 0.85rem;
+      color: #d1d5db;
+      line-height: 1.5;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(55,65,81,0.9);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: #9ca3af;
+      margin-bottom: 0.6rem;
+    }
+
+    .rules-list {
+      margin-top: 0.4rem;
+      padding-left: 1rem;
+      font-size: 0.82rem;
+      color: #e5e7eb;
+    }
+
+    .rules-list li {
+      margin-bottom: 0.25rem;
+    }
+
+    footer {
+      border-top: 1px solid rgba(31,41,55,0.9);
+      background: rgba(15,23,42,0.98);
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .footer-inner span strong {
+      color: #e5e7eb;
+    }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+
+  <header>
+    <nav class="nav">
+      <div class="logo">
+        <div class="logo-icon">
+          <span>NX</span>
+        </div>
+        <div>
+          <div class="logo-text-main">NEXORIAMC</div>
+          <div class="logo-text-sub">PREMIUM MINECRAFT EXPERIENCE</div>
+        </div>
+      </div>
+      <div class="nav-links">
+        <a href="#bot">Bot</a>
+        <a href="#regole">Regole</a>
+        <a href="#ip">IP</a>
+        <a href="#discord">Discord</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <div class="hero-kicker">Server Minecraft italiano</div>
+        <h1 class="hero-title">
+          Benvenuto su <span>NexoriaMC</span><br />
+          il tuo nuovo mondo.
+        </h1>
+        <p class="hero-subtitle">
+          Un server <strong>curato come un AAA</strong>, con atmosfera cinematografica, community selezionata e sistemi avanzati.
+          Tutto pensato per chi vuole un’esperienza <strong>pulita, seria e memorabile</strong>.
+        </p>
+        <div class="hero-cta">
+          <button class="btn-primary">Presto Offline</button>
+          <button class="btn-ghost">
+            <span>◆</span> Entra nel progetto
+          </button>
+        </div>
+        <div class="hero-meta">
+          <span><strong>Modalità:</strong> in definizione</span>
+          <span><strong>Versione:</strong> 1.20+</span>
+          <span><strong>Stato:</strong> sviluppo attivo</span>
+        </div>
+      </div>
+
+      <aside class="hero-card">
+        <div class="hero-card-inner">
+          <div class="status-pill">
+            <span class="status-dot"></span>
+            NexoriaMC • Dev Build
+          </div>
+          <div class="card-title">Pannello rapido</div>
+          <div class="card-main">
+            IP &amp; Discord <span>in arrivo</span>
+          </div>
+          <p class="card-sub">
+            Stiamo rifinendo gli ultimi dettagli. Presto qui troverai i dati ufficiali per connetterti al server e alla community.
+          </p>
+
+          <div class="card-grid">
+            <div class="card-item" id="ip">
+              <div class="card-item-label">IP Server</div>
+              <div class="card-item-value">
+                <span class="pill-soon">IN ARRIVO</span>
+              </div>
+            </div>
+            <div class="card-item" id="discord">
+              <div class="card-item-label">Discord</div>
+              <div class="card-item-value">
+                <span class="pill-soon">LINK IN ARRIVO</span>
+              </div>
+            </div>
+            <div class="card-item">
+              <div class="card-item-label">Stato</div>
+              <div class="card-item-value">Sviluppo chiuso, accesso staff</div>
+            </div>
+            <div class="card-item">
+              <div class="card-item-label">Focus</div>
+              <div class="card-item-value">Qualità, atmosfera, esperienza premium</div>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <span>Roadmap: <strong>Alpha → Beta → Release</strong></span>
+            <span>Segui gli aggiornamenti sul Discord ufficiale.</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="sections">
+      <!-- BOT -->
+      <article class="section-card" id="bot">
+        <div class="section-inner">
+          <div class="section-label">Integrazioni</div>
+          <h2 class="section-title">Bot <span>Nexoria</span></h2>
+          <div class="section-body">
+            <div class="tag">BOT IN ARRIVO</div>
+            Il bot ufficiale di NexoriaMC gestirà:
+            <ul class="rules-list">
+              <li>Sincronizzazione ruoli tra server Minecraft e Discord.</li>
+              <li>Ticket di supporto rapidi e tracciati.</li>
+              <li>Annunci automatici per update, eventi e manutenzioni.</li>
+              <li>Statistiche giocatore e info server in tempo reale.</li>
+            </ul>
+            <p style="margin-top:0.5rem;">
+              Il design del bot seguirà la stessa linea <strong>pulita e cinematografica</strong> del server.
+            </p>
+          </div>
+        </div>
+      </article
+
+<!-- STAFF -->
+<article class="section-card" id="staff">
+  <div class="section-inner">
+    <div class="section-label">Team</div>
+    <h2 class="section-title">Staff <span>Nexoria</span></h2>
+
+    <div class="section-body">
+      <div class="tag">TEAM UFFICIALE</div>
+      <p>
+        Un team selezionato, formato da persone affidabili e con esperienza nei server premium.
+        Ogni ruolo è pensato per garantire un ambiente serio, pulito e professionale.
+      </p>
+
+      <div style="margin-top:1rem; display:grid; gap:1rem;">
+        
+        <!-- FOUNDER -->
+        <div style="
+          padding:1rem;
+          border-radius:16px;
+          background:rgba(15,23,42,0.9);
+          border:1px solid rgba(59,130,246,0.4);
+          box-shadow:0 0 20px rgba(59,130,246,0.4);
+        ">
+          <div style="font-size:0.75rem; letter-spacing:0.2em; color:#3b82f6; text-transform:uppercase;">
+            Founder & Lead Developer
+          </div>
+          <div style="font-size:1.1rem; font-weight:700; margin-top:0.2rem;">
+            Antonio
+          </div>
+          <div style="font-size:0.85rem; color:#d1d5db; margin-top:0.3rem;">
+            Visione, sviluppo, branding e direzione generale del progetto NexoriaMC.
+          </div>
+        </div>
+
+        <!-- ADMIN -->
+        <div style="
+          padding:1rem;
+          border-radius:16px;
+          background:rgba(15,23,42,0.9);
+          border:1px solid rgba(168,85,247,0.4);
+          box-shadow:0 0 20px rgba(168,85,247,0.4);
+        ">
+          <div style="font-size:0.75rem; letter-spacing:0.2em; color:#a855f7; text-transform:uppercase;">
+            Admin
+          </div>
+          <div style="font-size:1.1rem; font-weight:700; margin-top:0.2rem;">
+            IN ARRIVO
+          </div>
+          <div style="font-size:0.85rem; color:#d1d5db; margin-top:0.3rem;">
+            Gestione server, moderazione avanzata, supporto tecnico.
+          </div>
+        </div>
+
+        <!-- MOD -->
+        <div style="
+          padding:1rem;
+          border-radius:16px;
+          background:rgba(15,23,42,0.9);
+          border:1px solid rgba(34,197,94,0.4);
+          box-shadow:0 0 20px rgba(34,197,94,0.4);
+        ">
+          <div style="font-size:0.75rem; letter-spacing:0.2em; color:#22c55e; text-transform:uppercase;">
+            Moderatore
+          </div>
+          <div style="font-size:1.1rem; font-weight:700; margin-top:0.2rem;">
+            IN ARRIVO
+          </div>
+          <div style="font-size:0.85rem; color:#d1d5db; margin-top:0.3rem;">
+            Controllo chat, gestione player, prevenzione comportamenti tossici.
+          </div>
+        </div>
+
+        <!-- HELPER -->
+        <div style="
+          padding:1rem;
+          border-radius:16px;
+          background:rgba(15,23,42,0.9);
+          border:1px solid rgba(148,163,184,0.4);
+          box-shadow:0 0 20px rgba(148,163,184,0.3);
+        ">
+          <div style="font-size:0.75rem; letter-spacing:0.2em; color:#9ca3af; text-transform:uppercase;">
+            Helper
+          </div>
+          <div style="font-size:1.1rem; font-weight:700; margin-top:0.2rem;">
+            IN ARRIVO
+          </div>
+          <div style="font-size:0.85rem; color:#d1d5db; margin-top:0.3rem;">
+            Supporto ai nuovi giocatori, risposte rapide, assistenza generale.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</article>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      <!-- REGOLE -->
+      <article class="section-card" id="regole">
+        <div class="section-inner">
+          <div class="section-label">Fair play</div>
+          <h2 class="section-title">Regole <span>Server</span></h2>
+          <div class="section-body">
+            <div class="tag">LINEE GUIDA BASE</div>
+            <ul class="rules-list">
+              <li>Rispetto totale verso staff e giocatori.</li>
+              <li>Vietati cheat, macro, exploit o bug abuse.</li>
+              <li>Nessun insulto, razzismo, minacce o flame tossico.</li>
+              <li>Vietata qualsiasi forma di spam o pubblicità non autorizzata.</li>
+              <li>Segui sempre le indicazioni dello staff in gioco e su Discord.</li>
+            </ul>
+            <p style="margin-top:0.5rem;">
+              Il regolamento completo sarà pubblicato sul Discord ufficiale e aggiornato in base alle esigenze della community.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- IP & DISCORD -->
+      <article class="section-card">
+        <div class="section-inner">
+          <div class="section-label">Connessione</div>
+          <h2 class="section-title">IP &amp; <span>Discord</span></h2>
+          <div class="section-body">
+            <div class="tag">IN ARRIVO</div>
+            <p>
+              Stiamo ultimando l’infrastruttura. A breve qui troverai:
+            </p>
+            <ul class="rules-list">
+              <li><strong>IP ufficiale</strong> del server NexoriaMC.</li>
+              <li><strong>Link Discord</strong> per entrare nella community.</li>
+            </ul>
+            <p style="margin-top:0.5rem;">
+              Salva questa pagina tra i preferiti e torna a controllare: l’obiettivo è lanciare un server
+              che sembri un <strong>trailer giocabile</strong>.
+            </p>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>© <strong>NexoriaMC</strong> • Tutti i diritti riservati.</span>
+      <span>Branding &amp; concept curati con attenzione maniacale.</span>
+    </div>
+  </footer>
+</body>
+</html>
